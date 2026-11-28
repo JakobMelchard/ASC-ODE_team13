@@ -68,6 +68,31 @@ Enable the hooks once per clone:
 A mounted dev container shares `.git/config`, so setup on the host is enough. Run it again only for
 a separate clone created inside the container.
 
+## Input Validation Tests
+
+I added some basic input validation tests to check common mistakes when solving ODEs.
+
+The tests cover:
+- Invalid step sizes (zero, negative, NaN, or infinity)
+- Invalid time intervals
+- Empty initial values
+- Initial values containing NaN or infinity
+
+To run the tests from the project root:
+
+```sh
+g++ -std=c++20 -Wall -Wextra tests/test_input_validation.cpp -o test_inputs
+./test_inputs
+```
+
+Expected output:
+
+```text
+All input validation tests passed.
+```
+
+The tests currently check the validation helper in `src/input_validation.hpp`. They are standalone tests and are not yet integrated into the existing ODE solvers or CMake test suite.
+
 ## Layout
 
 - `src/`: library sources and time-steppers
