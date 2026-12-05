@@ -1,50 +1,113 @@
 # Contributing
 
-## Setup
+## Set up the checkout
 
-Build and test as described in the [README](README.md). The dev container is optional; it provides
-CMake, CTest, Python/pybind11, Node, Jupyter Book, and matplotlib.
+Work from the repository root. Initialize the pinned `nanoblas` submodule after cloning and
+update it after switching to a branch that changes its revision.
+
+```sh
+git submodule update --init --recursive
+```
+
+Choose the host build or the dev container below.
+
+### Host build
+
+Install a C++20 compiler, CMake 3.20 or newer, and Python 3 development headers with pybind11.
+CMake must be able to find pybind11 for the Python interpreter it selects.
+
+```sh
+cmake -S . -B build/local -DCMAKE_BUILD_TYPE=Release
+cmake --build build/local --parallel
+ctest --test-dir build/local --output-on-failure
+```
+
+### Dev container
+
+Use an editor that supports Dev Containers, or install the `devcontainer` CLI and a Docker
+or Podman runtime. The [container definition](.devcontainer/devcontainer.json) uses Ubuntu
+24.04 with the C++ and Python toolchain, plotting dependencies, Node.js 24, and Jupyter Book.
+On creation it initializes the submodule and builds the Release targets under `build/container`.
+
+```sh
+devcontainer up --workspace-folder .
+devcontainer exec --workspace-folder . cmake --build build/container --parallel
+devcontainer exec --workspace-folder . ctest --test-dir build/container --output-on-failure
+```
+
+From a shell inside the container, omit the `devcontainer exec --workspace-folder .` prefix. Keep the two build directories separate because CMake caches toolchain paths.
+
+## Tests and exercise results
+
+CTest runs the convergence and stiff-problem programs from the repository root. Both write
+`output_*.csv` there. To regenerate the figures after CTest, run the following from the root
+with matplotlib available to Python.
+
+```sh
+python3 scripts/plot_order.py
+python3 scripts/plot_stiff.py
+```
+
+The [input validation test](src/test_input_validation.cpp) runs separately from CTest. It
+covers invalid step sizes, time intervals, and initial states.
+
+```sh
+c++ -std=c++20 -Wall -Wextra src/test_input_validation.cpp -o build/local/test_inputs
+./build/local/test_inputs
+```
+
+Use `build/container` in the standalone command if you built in the container. Find completed
+exercises in [REPORT.md](REPORT.md) and record results and reproduction steps in
+[`docs/tasks/`](docs/tasks/).
+
+## Build and preview the documentation
+
+The book uses Jupyter Book 2. On the host, install Node.js 24 and run
+`npm install -g jupyter-book`. The dev container already provides both tools.
+Run the strict HTML build from the repository root to reproduce the CI docs check.
+
+```sh
+(cd docs && jupyter-book build --html --strict)
+```
+
+For a live preview, run `jupyter-book start` from `docs/`. The table of contents in
+[`docs/myst.yml`](docs/myst.yml) picks up Markdown pages under `docs/tasks/`.
 
 ## Git hooks
 
-Enable the hooks once per clone:
+Enable the hooks once per clone. A mounted container shares the clone's Git configuration.
 
 ```sh
 ./.githooks/setup
 ```
 
-Git does not activate repository hooks automatically. A mounted dev container shares `.git/config`,
-so setup on the host is enough. Run it again only for a separate clone created inside the container.
+The [hook runner](.githooks/run) configures and builds the Release targets and runs CTest for
+both hooks. Pre-push clears the generated HTML build and then runs the strict book build.
+Inside a dev container it uses `build/container`. On the host, it tries the dev container
+when the CLI is available, then falls back to the host toolchain and `build/local` if the
+container cannot start. The host pre-push check requires `jupyter-book` on PATH.
 
-`pre-commit` configures and builds, then runs CTest. `pre-push` does the same and builds the
-documentation. The shared implementation is `.githooks/run`.
-
-The hooks choose the environment automatically:
-
-- Inside the dev container (`REMOTE_CONTAINERS`, `CODESPACES`, `container=podman|docker`, or
-  `/.dockerenv`), they run the tools directly.
-- On a host with the `devcontainer` CLI, they call `devcontainer up` and run inside the container.
-- Otherwise they fall back to local `cmake`/`ctest`; `pre-push` then also needs `jupyter-book`.
-- If no usable toolchain exists, the hook fails with a message.
-
-Container builds use `build/container`; the local fallback uses `build/local`.
-
-Run a hook manually with:
+Run either hook manually from the repository root.
 
 ```sh
 ./.githooks/run pre-commit
 ./.githooks/run pre-push
 ```
 
-Use `--no-verify` only for branch deletions or an intentional emergency bypass. Normal changes
-should go through a pull request.
-
 ## CI and pull requests
 
-- `main` is protected. Changes require a pull request.
-- Required checks are `build` and `docs`.
-- `build` builds the C++ targets and runs CTest.
-- `docs` builds the Jupyter Book with `--html --strict`.
-- Documentation deploys on push to `main`.
-- Head branches are deleted automatically after merge.
-- Use conventional commit messages, for example `fix: ...`, `docs: ...`, or `ci: ...`.
+Open a PR against `main` with a conventional commit subject such as
+`docs: explain the development workflow`. GitHub protects `main` with squash-only PR merges,
+one approving review, resolved review threads, and up-to-date required checks.
+
+The [CI workflow](.github/workflows/ci.yml) runs on PRs and can be dispatched manually. Both
+jobs use GitHub-hosted Ubuntu runners.
+
+- `build` checks out submodules recursively, installs the C++ and Python build dependencies,
+  configures a Release build, compiles, and runs CTest.
+- `docs` uses Node.js 24 to install Jupyter Book and run the strict HTML build with the
+  repository name as the site base path.
+
+The separate [Documentation workflow](.github/workflows/docs.yml) builds and deploys
+`docs/_build/html` to GitHub Pages on pushes to `main` or manual dispatch. For a new fork,
+enable Actions and set the Pages deployment source to GitHub Actions.
