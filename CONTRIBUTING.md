@@ -39,7 +39,7 @@ From a shell inside the container, omit the `devcontainer exec --workspace-folde
 
 ## Tests and exercise results
 
-CTest runs the convergence, stiff-problem, pendulum and Runge-Kutta programs from the repository root. All except the pendulum write
+CTest runs the convergence, stiff-problem, pendulum, Runge-Kutta and adaptive programs from the repository root. All except the pendulum write
 `output_*.csv` there. To regenerate the figures after CTest, run the following from the root
 with matplotlib available to Python.
 
@@ -49,6 +49,7 @@ python3 scripts/plot_stiff.py
 ./build/local/legendre
 python3 scripts/plot_legendre.py
 python3 scripts/plot_rk.py
+python3 scripts/plot_adaptive.py
 ```
 
 The [input validation test](src/test_input_validation.cpp) runs separately from CTest. It
