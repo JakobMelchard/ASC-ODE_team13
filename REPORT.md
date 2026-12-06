@@ -7,6 +7,7 @@ TU Wien 360.242, winter semester 2026/2027
 | Task | Component | Sections | Status |
 |---|---|---|---|
 | [01](docs/tasks/01-time-stepping.md) | Time stepping: Euler and Crank-Nicolson | 14-17 | done |
+| [02](docs/tasks/02-automatic-differentiation.md) | Automatic differentiation | 18 | done |
 
 See the task pages for implementations, results, and reproduction steps. Build and development
 instructions are existing in [README.md](README.md) and [CONTRIBUTING.md](CONTRIBUTING.md).

@@ -39,13 +39,15 @@ From a shell inside the container, omit the `devcontainer exec --workspace-folde
 
 ## Tests and exercise results
 
-CTest runs the convergence and stiff-problem programs from the repository root. Both write
+CTest runs the convergence, stiff-problem and pendulum programs from the repository root. The first two write
 `output_*.csv` there. To regenerate the figures after CTest, run the following from the root
 with matplotlib available to Python.
 
 ```sh
 python3 scripts/plot_order.py
 python3 scripts/plot_stiff.py
+./build/local/legendre
+python3 scripts/plot_legendre.py
 ```
 
 The [input validation test](src/test_input_validation.cpp) runs separately from CTest. It
