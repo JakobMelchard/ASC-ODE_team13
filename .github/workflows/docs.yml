@@ -22,10 +22,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  # two jobs: deploy-pages must find the artifact that upload-pages-artifact has
+  # just registered, which is not reliable when both run seconds apart in one job
+  build:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -45,6 +44,14 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with:
           path: './docs/_build/html'
+
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
