@@ -22,10 +22,20 @@ target_link_libraries (test_order PUBLIC nanoblas)
 add_executable (test_stiff demos/test_stiff.cpp)
 target_link_libraries (test_stiff PUBLIC nanoblas)
 
+add_executable (legendre demos/legendre.cpp)
+
+add_executable (test_pendulum demos/test_pendulum.cpp)
+target_link_libraries (test_pendulum PUBLIC nanoblas)
+
+add_executable (test_rk demos/test_rk.cpp)
+target_link_libraries (test_rk PUBLIC nanoblas)
+
 if (BUILD_TESTING)
   add_test (NAME test_order COMMAND test_order)
   add_test (NAME test_stiff COMMAND test_stiff)
-  set_tests_properties (test_order test_stiff
+  add_test (NAME test_pendulum COMMAND test_pendulum)
+  add_test (NAME test_rk COMMAND test_rk)
+  set_tests_properties (test_order test_stiff test_rk
     PROPERTIES WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 endif()
 

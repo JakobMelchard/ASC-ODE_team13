@@ -11,6 +11,13 @@ T func1 (T x, T y)
   return x * sin(y);
 }
 
+// uses the additional operators and functions
+template <typename T>
+T func2 (T x, T y)
+{
+  return exp(-x) / y + log(x) * cos(y) - 2.0 * x;
+}
+
 
 
 int main()
@@ -31,6 +38,10 @@ int main()
   std::cout << "numdiff df/dx = " << (func1(x + eps, y) - func1(x-eps, y)) / (2*eps) << std::endl;
   std::cout << "numdiff df/dy = " << (func1(x, y + eps) - func1(x, y-eps)) / (2*eps) << std::endl;
 
+  std::cout << "func2(adx, ady) = " << func2(adx, ady) << std::endl;
+  std::cout << "numdiff df/dx = " << (func2(x + eps, y) - func2(x-eps, y)) / (2*eps) << std::endl;
+  std::cout << "numdiff df/dy = " << (func2(x, y + eps) - func2(x, y-eps)) / (2*eps) << std::endl;
+
 
   {
     // we can do second derivatives:
@@ -41,8 +52,8 @@ int main()
     // func'' = 2
     std::cout << "addx*addx = " << addx * addx << std::endl;
 
-    // sin(addx) needs cos for AutoDiff, which is an exercise:
-    // std::cout << "sin(addx) = " << sin(addx) << std::endl;
+    // sin = 0.909, sin' = cos = -0.416, sin'' = -sin = -0.909
+    std::cout << "sin(addx) = " << sin(addx) << std::endl;
   }
   return 0;
 }
