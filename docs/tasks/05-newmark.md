@@ -38,9 +38,12 @@ use 200 steps per period. Energy is normalized by its initial value.
 
 Explicit Euler injects enough energy for the bob to rotate, and implicit Euler
 damps it to equilibrium. Crank–Nicolson and Störmer–Verlet both show small
-oscillatory energy errors on this nonlinear problem.
+oscillatory energy errors on this nonlinear problem. The figure zooms in
+on the first 40 periods for implicit Euler to show the decay. For
+Crank–Nicolson and Störmer–Verlet, it shows the peak sampled absolute error
+in each 10-period window and the signed error over the first two periods.
 
-![Normalized energy for Euler and relative energy error for Crank–Nicolson and Störmer–Verlet over 1,000 periods](../pictures/mechanics_energy.png)
+![Pendulum energy growth and decay for Euler, with long-time peak errors and an early-time view of Crank–Nicolson and Störmer–Verlet](../pictures/mechanics_energy.png)
 
 ## Cartesian pendulum as a DAE
 
